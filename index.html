@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Quote Generator</title>
+  <!-- Use a clean Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* Set a visually pleasant gradient background and use a clean font */
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Montserrat', Arial, sans-serif;
+      background: linear-gradient(120deg, #b2fefa 0%, #0ed2f7 50%, #0052d4 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.4s;
+    }
+
+    .container {
+      background: rgba(255,255,255,0.93);
+      box-shadow: 0 8px 32px 0 rgba(31,38,135,0.1);
+      border-radius: 18px;
+      padding: 40px 30px;
+      max-width: 400px;
+      width:100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .quote {
+      font-size: 1.28rem;
+      color: #0052d4;
+      min-height: 72px;
+      margin-bottom: 24px;
+      opacity: 1;
+      transition: opacity 0.7s;
+      font-weight: 500;
+      line-height: 1.6;
+      /* To nicely align with the fade-in out */
+    }
+    .quote.fade {
+      opacity: 0;
+      transition: opacity 0.7s;
+    }
+
+    .new-quote-button {
+      background: linear-gradient(90deg, #0ed2f7 0%, #b2fefa 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 13px 32px;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #0ed2f73d;
+      transition: background 0.3s, transform 0.1s;
+    }
+    .new-quote-button:hover {
+      background: linear-gradient(90deg, #0052d4 0%, #0ed2f7 100%);
+      transform: scale(1.035);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .copy-quote-button {
+      background: transparent;
+      color: #0052d4;
+      border: 2px solid #0ed2f7;
+      border-radius: 8px;
+      padding: 11px 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s, transform 0.1s;
+    }
+    .copy-quote-button:hover {
+      background: rgba(14, 210, 247, 0.2);
+      transform: scale(1.02);
+    }
+
+    .copied-message {
+      font-size: 0.85rem;
+      color: #0a8f5c;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s;
+      min-height: 1.2em;
+    }
+    .copied-message.show {
+      opacity: 1;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 600px) {
+      .container {
+        padding: 23px 10px;
+        max-width: 98vw;
+      }
+      .quote {
+        font-size: 1rem;
+        min-height: 58px;
+      }
+      .new-quote-button {
+        padding: 12px 14px;
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Quote card container -->
+  <div class="container">
+    <!-- Quote text will appear here -->
+    <div class="quote" id="quote">Loading...</div>
+    <span class="copied-message" id="copiedMessage">Copied!</span>
+    <div class="button-row">
+      <button class="copy-quote-button" id="copyQuoteBtn">Copy Quote</button>
+      <button class="new-quote-button" id="newQuoteBtn">New Quote</button>
+    </div>
+  </div>
+
+  <script>
+    // Array holding 12 motivational quotes
+    const quotes = [
+      "Success is not in what you have, but who you are. – Bo Bennett",
+      "Dream big and dare to fail. – Norman Vaughan",
+      "The only limit to our realization of tomorrow is our doubts of today. – F.D. Roosevelt",
+      "Don't watch the clock; do what it does. Keep going. – Sam Levenson",
+      "Great things never come from comfort zones.",
+      "Push yourself, because no one else is going to do it for you.",
+      "Believe you can and you’re halfway there. – Theodore Roosevelt",
+      "Everything you can imagine is real. – Pablo Picasso",
+      "Start where you are. Use what you have. Do what you can. – Arthur Ashe",
+      "Do something today that your future self will thank you for.",
+      "It always seems impossible until it's done. – Nelson Mandela",
+      "The best time to plant a tree was 20 years ago. The second best time is now. – Chinese Proverb"
+    ];
+
+    // Get DOM elements
+    const quoteElement = document.getElementById('quote');
+    const newQuoteBtn = document.getElementById('newQuoteBtn');
+    const copyQuoteBtn = document.getElementById('copyQuoteBtn');
+    const copiedMessage = document.getElementById('copiedMessage');
+
+    let currentQuoteIndex = -1; // Keep track to prevent repeat
+    let currentGradientIndex = -1;
+
+    // Background gradients – one is picked at random each time
+    const gradients = [
+      'linear-gradient(120deg, #b2fefa 0%, #0ed2f7 50%, #0052d4 100%)',
+      'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      'linear-gradient(120deg, #f093fb 0%, #f5576c 100%)',
+      'linear-gradient(120deg, #4facfe 0%, #00f2fe 100%)',
+      'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+      'linear-gradient(120deg, #a8edea 0%, #fed6e3 100%)',
+      'linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%)',
+      'linear-gradient(120deg, #ffecd2 0%, #fcb69f 100%)',
+      'linear-gradient(135deg, #667eea 0%, #f093fb 100%)',
+      'linear-gradient(120deg, #89f7fe 0%, #66a6ff 100%)',
+      'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
+      'linear-gradient(120deg, #d299c2 0%, #fef9d7 100%)'
+    ];
+
+    function getRandomGradientIndex() {
+      let i;
+      do {
+        i = Math.floor(Math.random() * gradients.length);
+      } while (gradients.length > 1 && i === currentGradientIndex);
+      return i;
+    }
+
+    // Function to get a random index (not the current one)
+    function getRandomIndex() {
+      let newIndex;
+      do {
+        newIndex = Math.floor(Math.random() * quotes.length);
+      } while (quotes.length > 1 && newIndex === currentQuoteIndex);
+      return newIndex;
+    }
+
+    // Function to update the quote with a fade-in effect
+    function showNewQuote() {
+      // Pick and apply a new random background gradient
+      currentGradientIndex = getRandomGradientIndex();
+      document.body.style.background = gradients[currentGradientIndex];
+
+      // Start fade-out
+      quoteElement.classList.add('fade');
+      setTimeout(() => {
+        // After fade-out, change the quote text
+        currentQuoteIndex = getRandomIndex();
+        quoteElement.textContent = quotes[currentQuoteIndex];
+        // Start fade-in
+        quoteElement.classList.remove('fade');
+      }, 650); // Matches the transition duration
+    }
+
+    // When the page loads, show an initial random quote
+    window.addEventListener('DOMContentLoaded', () => {
+      showNewQuote();
+    });
+
+    // When the button is clicked, show a new quote
+    newQuoteBtn.addEventListener('click', showNewQuote);
+
+    // Copy quote to clipboard and show "Copied!" message
+    copyQuoteBtn.addEventListener('click', () => {
+      const text = quoteElement.textContent;
+      if (!text || text === 'Loading...') return;
+      navigator.clipboard.writeText(text).then(() => {
+        copiedMessage.classList.add('show');
+        setTimeout(() => copiedMessage.classList.remove('show'), 2000);
+      }).catch(() => {});
+    });
+
+    // (All code is commented for beginners)
+    // - quotes: array of strings for the motivational quotes
+    // - quoteElement: the box displaying the quote
+    // - newQuoteBtn: the "New Quote" button
+    // - showNewQuote(): handles the quote change with animation
+  </script>
+</body>
+</html>
